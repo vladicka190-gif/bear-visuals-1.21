@@ -43,6 +43,12 @@ jobs:
             echo "asset=EnoughVisuals-$version-$minecraft-fabric.jar"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Bear Visuals name
+        run: |
+          grep -rlE 'Enough Visuals|"EnoughVisuals"' \
+            src/main/java/fun/enoughvisuals/ui \
+            src/main/resources/assets/enough/lang \
+          | xargs -r sed -i 's/Enough Visuals/Bear Visuals/g; s/"EnoughVisuals"/"Bear Visuals"/g'
       - name: Build
         run: ./gradlew remapJar --no-daemon --stacktrace
 
@@ -52,7 +58,7 @@ jobs:
           test -f "$jar" || { echo "Missing $jar"; ls build/libs; exit 1; }
           cp "$jar" "${{ steps.meta.outputs.asset }}"
           # Release notes: the matching "## <version>" section of CHANGELOG.md.
-          tr -d '' < CHANGELOG.md | awk -v v="${{ steps.meta.outputs.version }}" '
+          tr -d '\r' < CHANGELOG.md | awk -v v="${{ steps.meta.outputs.version }}" '
             $0 ~ "^## " v "([ ]|$)" { on = 1; next }
             on && /^## / { exit }
             on { print }
